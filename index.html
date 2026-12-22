@@ -3,65 +3,126 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#2563eb">
+  <meta name="theme-color" content="#f1f5f9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="500円カウンター">
-  <title>500円カウンター</title>
+  <title>500円カウンター Pro</title>
   <style>
     :root {
-      --bg: #f8fafc;
+      --bg: #f1f5f9;
       --card: #ffffff;
+      --surface-sub: #f8fafc;
       --text: #0f172a;
+      --text-sub: #334155;
       --muted: #64748b;
       --primary: #2563eb;
-      --primary-press: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-soft-border: #bfdbfe;
+      --primary-soft-text: #1e3a8a;
       --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --danger-border: #fecaca;
+      --ok: #059669;
       --border: #e2e8f0;
+      --input-border: #cbd5e1;
+      --badge-bg: #e2e8f0;
+      --badge-text: #334155;
+      --badge-sync-bg: #dcfce7;
+      --badge-sync-text: #166534;
+      --rank-bg: #f1f5f9;
+      --rank-text: #475569;
+      --rank1-bg: #fef3c7;
+      --rank1-text: #92400e;
+      --backdrop: rgba(15, 23, 42, 0.5);
     }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --card: #111827;
+        --surface-sub: #0f172a;
+        --text: #f1f5f9;
+        --text-sub: #cbd5e1;
+        --muted: #94a3b8;
+        --primary: #3b82f6;
+        --primary-soft: #172554;
+        --primary-soft-border: #1e3a8a;
+        --primary-soft-text: #dbeafe;
+        --danger: #f87171;
+        --danger-soft: #450a0a;
+        --danger-border: #7f1d1d;
+        --ok: #34d399;
+        --border: #1e293b;
+        --input-border: #334155;
+        --badge-bg: #1e293b;
+        --badge-text: #cbd5e1;
+        --badge-sync-bg: #064e3b;
+        --badge-sync-text: #a7f3d0;
+        --rank-bg: #1e293b;
+        --rank-text: #cbd5e1;
+        --rank1-bg: #451a03;
+        --rank1-text: #fde68a;
+        --backdrop: rgba(0, 0, 0, 0.65);
+      }
+    }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 16px 14px 56px;
+      padding: 16px 14px 96px;
     }
-    .wrap { max-width: 520px; margin: 0 auto; }
+    .wrap { max-width: 540px; margin: 0 auto; }
     header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-    h1 { font-size: 1.2rem; margin: 0; }
-    .sub { font-size: 0.8rem; color: var(--muted); }
+    h1 { font-size: 1.25rem; margin: 0; }
+    .sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .badge.sync { background: var(--badge-sync-bg); color: var(--badge-sync-text); }
     .header-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
     .btn {
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
       border-radius: 10px;
-      padding: 8px 11px;
-      font-size: 0.82rem;
+      padding: 8px 10px;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
     }
     .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-ok { background: var(--ok); color: #052e16; border-color: var(--ok); }
     .btn-danger {
-      background: #fff;
+      background: var(--card);
       color: var(--danger);
-      border-color: #fecaca;
+      border-color: var(--danger-border);
       width: 100%;
       padding: 12px;
-      margin-top: 18px;
+      margin-top: 14px;
     }
     .banner {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e3a8a;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-soft-border);
+      color: var(--primary-soft-text);
       border-radius: 12px;
       padding: 10px 12px;
       font-size: 0.82rem;
@@ -69,17 +130,21 @@
       display: none;
     }
     .banner.show { display: block; }
-    .summary {
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .summary-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 12px;
+      padding: 12px 14px;
     }
-    .summary strong { font-size: 1.35rem; color: var(--primary); }
+    .summary-card .label { font-size: 0.75rem; color: var(--muted); }
+    .summary-card .val { font-size: 1.3rem; font-weight: 800; color: var(--primary); margin-top: 2px; }
+    .summary-card .delta { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
     .list { display: flex; flex-direction: column; gap: 10px; }
     .member-card {
       background: var(--card);
@@ -90,6 +155,19 @@
       align-items: center;
       gap: 10px;
     }
+    .rank {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--rank-bg);
+      color: var(--rank-text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .rank.top1 { background: var(--rank1-bg); color: var(--rank1-text); }
     .tap-area {
       flex: 1;
       text-align: left;
@@ -97,579 +175,43 @@
       border: none;
       padding: 4px 2px;
       cursor: pointer;
+      color: inherit;
     }
-    .tap-area:active { transform: scale(0.99); }
-    .name { font-size: 1.05rem; font-weight: 700; color: var(--text); }
-    .meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-    .amount { font-size: 1.25rem; font-weight: 800; color: var(--primary); margin-top: 4px; }
+    .tap-area:active { transform: scale(0.985); }
+    .name { font-size: 1.04rem; font-weight: 700; color: var(--text); }
+    .meta { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .amount { font-size: 1.25rem; font-weight: 800; color: var(--primary); margin-top: 3px; }
     .name-input {
       flex: 1;
       font-size: 1rem;
       padding: 10px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--input-border);
       border-radius: 10px;
+      background: var(--surface-sub);
+      color: var(--text);
     }
     .history-btn {
       border: 1px solid var(--border);
-      background: #f1f5f9;
+      background: var(--surface-sub);
       color: var(--text);
       border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.85rem;
+      padding: 10px 11px;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
     }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 20;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--card);
-      border-radius: 16px;
-      width: 100%;
-      max-width: 440px;
-      max-height: 82vh;
-      overflow: auto;
-      padding: 16px;
-    }
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      gap: 8px;
-    }
-    .modal-head h2 { font-size: 1rem; margin: 0; }
-    .log-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 9px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.9rem;
-    }
-    .del-btn {
-      border: none;
-      background: #fee2e2;
-      color: var(--danger);
-      border-radius: 8px;
-      padding: 5px 9px;
-      font-size: 0.78rem;
-      cursor: pointer;
-    }
-    .month-select {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      margin-bottom: 12px;
-      background: #fff;
-    }
-    .report-card {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
-      background: #f8fafc;
-    }
-    .report-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 6px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.9rem;
-    }
-    .report-row:last-child { border-bottom: none; }
-    .report-logs {
-      margin-top: 8px;
-      font-size: 0.78rem;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-      flex-wrap: wrap;
-    }
-    .toast {
+    .undo-bar {
       position: fixed;
       left: 50%;
-      bottom: 20px;
-      transform: translateX(-50%) translateY(16px);
+      bottom: 16px;
+      transform: translateX(-50%) translateY(120%);
+      width: min(510px, calc(100% - 24px));
       background: #0f172a;
       color: #fff;
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      opacity: 0;
-      transition: 0.2s;
-      pointer-events: none;
-      z-index: 30;
-    }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <header>
-      <div>
-        <h1>500円カウンター</h1>
-        <div class="sub" id="monthLabel"></div>
-      </div>
-      <div class="header-actions">
-        <button class="btn" id="reportBtn" type="button">月次レポート</button>
-        <button class="btn" id="editToggleBtn" type="button">名前を編集</button>
-      </div>
-    </header>
-
-    <div class="banner" id="autoRollBanner"></div>
-
-    <div class="summary">
-      <span class="sub">今月合計</span>
-      <strong id="grandTotal">0円</strong>
-    </div>
-
-    <div class="list" id="memberList"></div>
-
-    <button class="btn btn-danger" id="resetBtn" type="button">今月分だけ手動リセット（名前は残る）</button>
-  </div>
-
-  <!-- 履歴モーダル -->
-  <div class="modal-backdrop" id="historyModal">
-    <div class="modal">
-      <div class="modal-head">
-        <h2 id="modalTitle">履歴</h2>
-        <button class="btn" id="closeHistoryBtn" type="button">閉じる</button>
-      </div>
-      <div id="historyBody"></div>
-    </div>
-  </div>
-
-  <!-- 月次レポートモーダル -->
-  <div class="modal-backdrop" id="reportModal">
-    <div class="modal">
-      <div class="modal-head">
-        <h2>月次レポート</h2>
-        <button class="btn" id="closeReportBtn" type="button">閉じる</button>
-      </div>
-      <select class="month-select" id="reportMonthSelect"></select>
-      <div id="reportBody"></div>
-      <div class="modal-actions">
-        <button class="btn btn-primary" id="downloadCsvBtn" type="button">CSV保存</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
-
-  <script>
-    const UNIT = 500;
-    const STORAGE_KEY = 'yen500_counter_v2';
-    const DEFAULT_NAMES = ['メンバー1', 'メンバー2', 'メンバー3', 'メンバー4', 'メンバー5'];
-
-    let isEditingNames = false;
-    let activeHistoryIndex = null;
-    let rollNotice = '';
-    let state = loadAndRollState();
-
-    function getMonthKey(date = new Date()) {
-      const y = date.getFullYear();
-      const m = String(date.getMonth() + 1).padStart(2, '0');
-      return `${y}-${m}`;
-    }
-
-    function formatMonthLabel(key) {
-      const [y, m] = key.split('-');
-      return `${y}年${Number(m)}月`;
-    }
-
-    function createEmptyMembers(names = DEFAULT_NAMES) {
-      return names.map((name, i) => ({
-        name: name || `メンバー${i + 1}`,
-        logs: []
-      }));
-    }
-
-    function loadState() {
-      const currentKey = getMonthKey();
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.members) && parsed.members.length === 5) {
-            return {
-              currentMonth: parsed.currentMonth || currentKey,
-              members: parsed.members,
-              reports: Array.isArray(parsed.reports) ? parsed.reports : []
-            };
-          }
-        }
-      } catch (e) {}
-      return {
-        currentMonth: currentKey,
-        members: createEmptyMembers(),
-        reports: []
-      };
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function archiveCurrentMonth(targetState, reasonLabel = '自動集計') {
-      const totalCount = targetState.members.reduce((sum, m) => sum + m.logs.length, 0);
-      const report = {
-        month: targetState.currentMonth,
-        archivedAt: formatNow(),
-        note: reasonLabel,
-        totalCount,
-        totalAmount: totalCount * UNIT,
-        members: targetState.members.map(m => ({
-          name: m.name,
-          count: m.logs.length,
-          amount: m.logs.length * UNIT,
-          logs: [...m.logs]
-        }))
-      };
-
-      const existingIdx = targetState.reports.findIndex(r => r.month === report.month);
-      if (existingIdx >= 0) {
-        // 同じ月のレポートが既にある場合は履歴をマージして再計算
-        const prev = targetState.reports[existingIdx];
-        const mergedMembers = targetState.members.map((m, i) => {
-          const prevM = prev.members[i] || { logs: [] };
-          const logs = [...prevM.logs, ...m.logs];
-          return {
-            name: m.name,
-            count: logs.length,
-            amount: logs.length * UNIT,
-            logs
-          };
-        });
-        const mergedCount = mergedMembers.reduce((sum, m) => sum + m.count, 0);
-        targetState.reports[existingIdx] = {
-          month: report.month,
-          archivedAt: report.archivedAt,
-          note: reasonLabel,
-          totalCount: mergedCount,
-          totalAmount: mergedCount * UNIT,
-          members: mergedMembers
-        };
-      } else {
-        targetState.reports.unshift(report);
-      }
-
-      targetState.reports.sort((a, b) => b.month.localeCompare(a.month));
-    }
-
-    function loadAndRollState() {
-      const loaded = loadState();
-      const nowKey = getMonthKey();
-
-      if (loaded.currentMonth !== nowKey) {
-        const hasAnyLog = loaded.members.some(m => m.logs.length > 0);
-        if (hasAnyLog) {
-          archiveCurrentMonth(loaded, '月替わり自動保存');
-          rollNotice = `${formatMonthLabel(loaded.currentMonth)}分を月次レポートに保存し、${formatMonthLabel(nowKey)}分を自動開始しました。`;
-        } else {
-          rollNotice = `${formatMonthLabel(nowKey)}分に切り替わりました。`;
-        }
-        const names = loaded.members.map(m => m.name);
-        loaded.currentMonth = nowKey;
-        loaded.members = createEmptyMembers(names);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded));
-      }
-      return loaded;
-    }
-
-    function ensureCurrentMonth() {
-      const nowKey = getMonthKey();
-      if (state.currentMonth !== nowKey) {
-        state = loadAndRollState();
-      }
-    }
-
-    function formatNow() {
-      const d = new Date();
-      const pad = n => String(n).padStart(2, '0');
-      return `${d.getMonth() + 1}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove('show'), 1500);
-    }
-
-    function render() {
-      ensureCurrentMonth();
-
-      document.getElementById('monthLabel').textContent =
-        `${formatMonthLabel(state.currentMonth)}分（月替わりで自動集計・1タップ +500円）`;
-
-      const banner = document.getElementById('autoRollBanner');
-      if (rollNotice) {
-        banner.textContent = rollNotice;
-        banner.classList.add('show');
-      } else {
-        banner.classList.remove('show');
-      }
-
-      document.getElementById('editToggleBtn').textContent = isEditingNames ? '完了' : '名前を編集';
-      document.getElementById('editToggleBtn').className = isEditingNames ? 'btn btn-primary' : 'btn';
-
-      const listEl = document.getElementById('memberList');
-      listEl.innerHTML = '';
-
-      let totalCount = 0;
-
-      state.members.forEach((m, idx) => {
-        const count = m.logs.length;
-        const amount = count * UNIT;
-        totalCount += count;
-
-        const card = document.createElement('div');
-        card.className = 'member-card';
-
-        if (isEditingNames) {
-          const input = document.createElement('input');
-          input.className = 'name-input';
-          input.value = m.name;
-          input.maxLength = 20;
-          input.placeholder = `メンバー${idx + 1}`;
-          input.addEventListener('input', e => {
-            state.members[idx].name = e.target.value;
-            saveState();
-          });
-          card.appendChild(input);
-        } else {
-          const tap = document.createElement('button');
-          tap.type = 'button';
-          tap.className = 'tap-area';
-          const lastLog = count > 0 ? m.logs[count - 1] : '未記録';
-          tap.innerHTML = `
-            <div class="name">${escapeHtml(m.name || `メンバー${idx + 1}`)}</div>
-            <div class="meta">${count}回 ・ 最終: ${escapeHtml(lastLog)}</div>
-            <div class="amount">${amount.toLocaleString()}円</div>
-          `;
-          tap.addEventListener('click', () => {
-            ensureCurrentMonth();
-            state.members[idx].logs.push(formatNow());
-            saveState();
-            render();
-            showToast(`${m.name || `メンバー${idx + 1}`} +500円`);
-          });
-          card.appendChild(tap);
-
-          const histBtn = document.createElement('button');
-          histBtn.type = 'button';
-          histBtn.className = 'history-btn';
-          histBtn.textContent = `履歴(${count})`;
-          histBtn.addEventListener('click', () => openHistory(idx));
-          card.appendChild(histBtn);
-        }
-
-        listEl.appendChild(card);
-      });
-
-      document.getElementById('grandTotal').textContent = `${(totalCount * UNIT).toLocaleString()}円`;
-    }
-
-    function openHistory(idx) {
-      activeHistoryIndex = idx;
-      const m = state.members[idx];
-      document.getElementById('modalTitle').textContent = `${m.name || `メンバー${idx + 1}`} の履歴`;
-      const body = document.getElementById('historyBody');
-      body.innerHTML = '';
-
-      if (m.logs.length === 0) {
-        body.innerHTML = '<p class="sub">まだタップ履歴はありません。</p>';
-      } else {
-        for (let i = m.logs.length - 1; i >= 0; i--) {
-          const row = document.createElement('div');
-          row.className = 'log-item';
-          row.innerHTML = `<span>${escapeHtml(m.logs[i])}（+500円）</span>`;
-          const del = document.createElement('button');
-          del.type = 'button';
-          del.className = 'del-btn';
-          del.textContent = '取消';
-          del.addEventListener('click', () => {
-            state.members[idx].logs.splice(i, 1);
-            saveState();
-            openHistory(idx);
-            render();
-          });
-          row.appendChild(del);
-          body.appendChild(row);
-        }
-      }
-
-      document.getElementById('historyModal').classList.add('open');
-    }
-
-    function openReportModal() {
-      const select = document.getElementById('reportMonthSelect');
-      select.innerHTML = '';
-
-      const options = [
-        { value: '__current__', label: `${formatMonthLabel(state.currentMonth)}（集計中）` },
-        ...state.reports.map(r => ({ value: r.month, label: `${formatMonthLabel(r.month)}（確定済）` }))
-      ];
-
-      options.forEach(opt => {
-        const o = document.createElement('option');
-        o.value = opt.value;
-        o.textContent = opt.label;
-        select.appendChild(o);
-      });
-
-      renderReportBody();
-      document.getElementById('reportModal').classList.add('open');
-    }
-
-    function getSelectedReportData() {
-      const val = document.getElementById('reportMonthSelect').value;
-      if (val === '__current__') {
-        const totalCount = state.members.reduce((sum, m) => sum + m.logs.length, 0);
-        return {
-          month: state.currentMonth,
-          status: '集計中',
-          totalCount,
-          totalAmount: totalCount * UNIT,
-          members: state.members.map((m, i) => ({
-            name: m.name || `メンバー${i + 1}`,
-            count: m.logs.length,
-            amount: m.logs.length * UNIT,
-            logs: m.logs
-          }))
-        };
-      }
-      const found = state.reports.find(r => r.month === val);
-      return found ? { ...found, status: '確定済' } : null;
-    }
-
-    function renderReportBody() {
-      const data = getSelectedReportData();
-      const body = document.getElementById('reportBody');
-      if (!data) {
-        body.innerHTML = '<p class="sub">レポートがありません。</p>';
-        return;
-      }
-
-      let html = `
-        <div class="report-card">
-          <div class="report-row">
-            <strong>${formatMonthLabel(data.month)} 合計（${data.status}）</strong>
-            <strong>${data.totalCount}回 / ${data.totalAmount.toLocaleString()}円</strong>
-          </div>
-        </div>
-      `;
-
-      data.members.forEach(m => {
-        const logsText = m.logs && m.logs.length ? m.logs.join('、 ') : '履歴なし';
-        html += `
-          <div class="report-card">
-            <div class="report-row">
-              <span><strong>${escapeHtml(m.name)}</strong></span>
-              <span>${m.count}回 / ${m.amount.toLocaleString()}円</span>
-            </div>
-            <div class="report-logs">日時: ${escapeHtml(logsText)}</div>
-          </div>
-        `;
-      });
-
-      body.innerHTML = html;
-    }
-
-    function downloadCsv() {
-      const data = getSelectedReportData();
-      if (!data) return;
-
-      const rows = [['月', '名前', '回数', '金額(円)', '日時履歴']];
-      data.members.forEach(m => {
-        rows.push([
-          data.month,
-          m.name,
-          m.count,
-          m.amount,
-          (m.logs || []).join(' / ')
-        ]);
-      });
-      rows.push([data.month, '合計', data.totalCount, data.totalAmount, '']);
-
-      const csv = rows
-        .map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
-        .join('\n');
-
-      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `500yen-report-${data.month}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('CSVを保存しました');
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    document.getElementById('editToggleBtn').addEventListener('click', () => {
-      isEditingNames = !isEditingNames;
-      render();
-    });
-
-    document.getElementById('reportBtn').addEventListener('click', openReportModal);
-    document.getElementById('reportMonthSelect').addEventListener('change', renderReportBody);
-    document.getElementById('downloadCsvBtn').addEventListener('click', downloadCsv);
-
-    document.getElementById('closeHistoryBtn').addEventListener('click', () => {
-      document.getElementById('historyModal').classList.remove('open');
-      activeHistoryIndex = null;
-    });
-    document.getElementById('historyModal').addEventListener('click', e => {
-      if (e.target.id === 'historyModal') {
-        e.currentTarget.classList.remove('open');
-        activeHistoryIndex = null;
-      }
-    });
-
-    document.getElementById('closeReportBtn').addEventListener('click', () => {
-      document.getElementById('reportModal').classList.remove('open');
-    });
-    document.getElementById('reportModal').addEventListener('click', e => {
-      if (e.target.id === 'reportModal') {
-        e.currentTarget.classList.remove('open');
-      }
-    });
-
-    document.getElementById('resetBtn').addEventListener('click', () => {
-      if (!confirm('今月分の金額と履歴をリセットしますか？（名前は残ります）')) return;
-      state.members.forEach(m => { m.logs = []; });
-      saveState();
-      render();
-      showToast('今月分をリセットしました');
-    });
-
-    window.addEventListener('focus', render);
-    render();
-  </script>
-</body>
-</html>
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 11px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center
