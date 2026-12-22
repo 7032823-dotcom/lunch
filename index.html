@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="500円カウンター">
+  <title>500円カウンター</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-press: #1d4ed8;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 14px 48px;
+    }
+    .wrap { max-width: 520px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: 1.2rem; margin: 0; }
+    .sub { font-size: 0.8rem; color: var(--muted); }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-danger { background: #fff; color: var(--danger); border-color: #fecaca; width: 100%; padding: 13px; margin-top: 18px; }
+    .summary {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+    }
+    .summary strong { font-size: 1.35rem; color: var(--primary); }
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .member-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .tap-area {
+      flex: 1;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 4px 2px;
+      cursor: pointer;
+    }
+    .tap-area:active { transform: scale(0.99); }
+    .name { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+    .meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .amount { font-size: 1.25rem; font-weight: 800; color: var(--primary); margin-top: 4px; }
+    .name-input {
+      flex: 1;
+      font-size: 1rem;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+    }
+    .history-btn {
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 20;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 420px;
+      max-height: 80vh;
+      overflow: auto;
+      padding: 16px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head h2 { font-size: 1rem; margin: 0; }
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .del-btn {
+      border: none;
+      background: #fee2e2;
+      color: var(--danger);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      opacity: 0;
+      transition: 0.2s;
+      pointer-events: none;
+      z-index: 30;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>500円カウンター</h1>
+        <div class="sub" id="monthLabel"></div>
+      </div>
+      <button class="btn" id="editToggleBtn" type="button">名前を編集</button>
+    </header>
+
+    <div class="summary">
+      <span class="sub">全員合計</span>
+      <strong id="grandTotal">0円</strong>
+    </div>
+
+    <div class="list" id="memberList"></div>
+
+    <button class="btn btn-danger" id="resetBtn" type="button">月次リセット（金額・履歴のみ）</button>
+  </div>
+
+  <div class="modal-backdrop" id="historyModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modalTitle">履歴</h2>
+        <button class="btn" id="closeModalBtn" type="button">閉じる</button>
+      </div>
+      <div id="historyBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const UNIT = 500;
+    const STORAGE_KEY = 'yen500_counter_v1';
+    const DEFAULT_NAMES = ['メンバー1', 'メンバー2', 'メンバー3', 'メンバー4', 'メンバー5'];
+
+    let state = loadState();
+    let isEditingNames = false;
+    let activeHistoryIndex = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.members) && parsed.members.length === 5) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return {
+        members: DEFAULT_NAMES.map(name => ({ name, logs: [] }))
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatNow() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getMonth() + 1}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 1400);
+    }
+
+    function render() {
+      const now = new Date();
+      document.getElementById('monthLabel').textContent = `${now.getFullYear()}年${now.getMonth() + 1}月分（1タップ +500円）`;
+      document.getElementById('editToggleBtn').textContent = isEditingNames ? '完了' : '名前を編集';
+      document.getElementById('editToggleBtn').className = isEditingNames ? 'btn btn-primary' : 'btn';
+
+      const listEl = document.getElementById('memberList');
+      listEl.innerHTML = '';
+
+      let totalCount = 0;
+
+      state.members.forEach((m, idx) => {
+        const count = m.logs.length;
+        const amount = count * UNIT;
+        totalCount += count;
+
+        const card = document.createElement('div');
+        card.className = 'member-card';
+
+        if (isEditingNames) {
+          const input = document.createElement('input');
+          input.className = 'name-input';
+          input.value = m.name;
+          input.maxLength = 20;
+          input.placeholder = `メンバー${idx + 1}`;
+          input.addEventListener('input', e => {
+            state.members[idx].name = e.target.value;
+            saveState();
+          });
+          card.appendChild(input);
+        } else {
+          const tap = document.createElement('button');
+          tap.type = 'button';
+          tap.className = 'tap-area';
+          const lastLog = count > 0 ? m.logs[count - 1] : '未記録';
+          tap.innerHTML = `
+            <div class="name">${escapeHtml(m.name || `メンバー${idx + 1}`)}</div>
+            <div class="meta">${count}回 ・ 最終: ${escapeHtml(lastLog)}</div>
+            <div class="amount">${amount.toLocaleString()}円</div>
+          `;
+          tap.addEventListener('click', () => {
+            state.members[idx].logs.push(formatNow());
+            saveState();
+            render();
+            showToast(`${m.name || `メンバー${idx + 1}`} +500円`);
+          });
+          card.appendChild(tap);
+
+          const histBtn = document.createElement('button');
+          histBtn.type = 'button';
+          histBtn.className = 'history-btn';
+          histBtn.textContent = `履歴(${count})`;
+          histBtn.addEventListener('click', () => openHistory(idx));
+          card.appendChild(histBtn);
+        }
+
+        listEl.appendChild(card);
+      });
+
+      document.getElementById('grandTotal').textContent = `${(totalCount * UNIT).toLocaleString()}円`;
+    }
+
+    function openHistory(idx) {
+      activeHistoryIndex = idx;
+      const m = state.members[idx];
+      document.getElementById('modalTitle').textContent = `${m.name || `メンバー${idx + 1}`} の履歴`;
+      const body = document.getElementById('historyBody');
+      body.innerHTML = '';
+
+      if (m.logs.length === 0) {
+        body.innerHTML = '<p class="sub">まだタップ履歴はありません。</p>';
+      } else {
+        for (let i = m.logs.length - 1; i >= 0; i--) {
+          const row = document.createElement('div');
+          row.className = 'log-item';
+          row.innerHTML = `<span>${escapeHtml(m.logs[i])}（+500円）</span>`;
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'del-btn';
+          del.textContent = '取消';
+          del.addEventListener('click', () => {
+            state.members[idx].logs.splice(i, 1);
+            saveState();
+            openHistory(idx);
+            render();
+          });
+          row.appendChild(del);
+          body.appendChild(row);
+        }
+      }
+
+      document.getElementById('historyModal').classList.add('open');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    document.getElementById('editToggleBtn').addEventListener('click', () => {
+      isEditingNames = !isEditingNames;
+      render();
+    });
+
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+      document.getElementById('historyModal').classList.remove('open');
+      activeHistoryIndex = null;
+    });
+
+    document.getElementById('historyModal').addEventListener('click', e => {
+      if (e.target.id === 'historyModal') {
+        e.currentTarget.classList.remove('open');
+        activeHistoryIndex = null;
+      }
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      if (!confirm('全員の金額と履歴をリセットしますか？（名前は残ります）')) return;
+      state.members.forEach(m => { m.logs = []; });
+      saveState();
+      render();
+      showToast('月次リセット完了');
+    });
+
+    render();
+  </script>
+</body>
+</html>
