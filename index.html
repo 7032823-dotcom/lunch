@@ -1,217 +1,160 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#f1f5f9" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="500円カウンター">
-  <title>500円カウンター Pro</title>
-  <style>
-    :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --surface-sub: #f8fafc;
-      --text: #0f172a;
-      --text-sub: #334155;
-      --muted: #64748b;
-      --primary: #2563eb;
-      --primary-soft: #eff6ff;
-      --primary-soft-border: #bfdbfe;
-      --primary-soft-text: #1e3a8a;
-      --danger: #dc2626;
-      --danger-soft: #fee2e2;
-      --danger-border: #fecaca;
-      --ok: #059669;
-      --border: #e2e8f0;
-      --input-border: #cbd5e1;
-      --badge-bg: #e2e8f0;
-      --badge-text: #334155;
-      --badge-sync-bg: #dcfce7;
-      --badge-sync-text: #166534;
-      --rank-bg: #f1f5f9;
-      --rank-text: #475569;
-      --rank1-bg: #fef3c7;
-      --rank1-text: #92400e;
-      --backdrop: rgba(15, 23, 42, 0.5);
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="theme-color" content="#f1f5f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>500円カウンター</title>
+<style>
+:root{--bg:#f1f5f9;--card:#fff;--sub:#f8fafc;--tx:#0f172a;--mu:#64748b;--pr:#2563eb;--bd:#e2e8f0;--dg:#dc2626}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1120;--card:#111827;--sub:#0f172a;--tx:#f1f5f9;--mu:#94a3b8;--pr:#3b82f6;--bd:#1e293b;--dg:#f87171}}
+*{box-sizing:border-box}
+body{margin:0;padding:16px 14px 80px;font-family:-apple-system,sans-serif;background:var(--bg);color:var(--tx)}
+.wrap{max-width:520px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+h1{font-size:1.15rem;margin:0}
+.sub{font-size:.78rem;color:var(--mu)}
+.btn{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:7px 10px;font-size:.8rem;font-weight:600}
+.btn-p{background:var(--pr);color:#fff;border-color:var(--pr)}
+.sum{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sum strong{font-size:1.35rem;color:var(--pr)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.tap{flex:1;background:none;border:none;color:inherit;text-align:left;padding:2px}
+.nm{font-size:1.02rem;font-weight:700}
+.am{font-size:1.2rem;font-weight:800;color:var(--pr);margin-top:2px}
+.in{flex:1;padding:9px;border-radius:10px;border:1px solid var(--bd);background:var(--sub);color:var(--tx);font-size:1rem}
+.dg{width:100%;padding:12px;margin-top:12px;color:var(--dg);border-color:var(--dg)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px}
+.modal.on{display:flex}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:16px;width:100%;max-width:440px;max-height:80vh;overflow:auto;padding:14px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd);font-size:.88rem}
+.undo{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#0f172a;color:#fff;border:1px solid #334155;padding:10px 14px;border-radius:12px;display:none;gap:12px;align-items:center}
+.undo.on{display:flex}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>500円カウンター</h1><div class="sub" id="ml"></div></div>
+    <div style="display:flex;gap:6px">
+      <button class="btn" id="rpBtn">レポート</button>
+      <button class="btn" id="edBtn">名前編集</button>
+    </div>
+  </header>
+  <div class="sum"><span class="sub">今月合計</span><strong id="gt">0円</strong></div>
+  <div id="list"></div>
+  <button class="btn dg" id="rsBtn">今月分だけリセット（名前は残る）</button>
+</div>
 
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0b1120;
-        --card: #111827;
-        --surface-sub: #0f172a;
-        --text: #f1f5f9;
-        --text-sub: #cbd5e1;
-        --muted: #94a3b8;
-        --primary: #3b82f6;
-        --primary-soft: #172554;
-        --primary-soft-border: #1e3a8a;
-        --primary-soft-text: #dbeafe;
-        --danger: #f87171;
-        --danger-soft: #450a0a;
-        --danger-border: #7f1d1d;
-        --ok: #34d399;
-        --border: #1e293b;
-        --input-border: #334155;
-        --badge-bg: #1e293b;
-        --badge-text: #cbd5e1;
-        --badge-sync-bg: #064e3b;
-        --badge-sync-text: #a7f3d0;
-        --rank-bg: #1e293b;
-        --rank-text: #cbd5e1;
-        --rank1-bg: #451a03;
-        --rank1-text: #fde68a;
-        --backdrop: rgba(0, 0, 0, 0.65);
-      }
-    }
+<div class="undo" id="undo"><span id="uTx"></span><button class="btn btn-p" id="uBtn">取消</button></div>
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px 14px 96px;
+<div class="modal" id="hm"><div class="box">
+  <div class="row"><strong id="ht">履歴</strong><button class="btn" onclick="cl('hm')">閉じる</button></div>
+  <div id="hb"></div>
+</div></div>
+
+<div class="modal" id="rm"><div class="box">
+  <div class="row"><strong>月次レポート</strong><button class="btn" onclick="cl('rm')">閉じる</button></div>
+  <select id="rsel" style="width:100%;padding:9px;margin:10px 0;border-radius:10px;background:var(--sub);color:var(--tx);border:1px solid var(--bd)"></select>
+  <div id="rb"></div>
+  <button class="btn btn-p" id="csvBtn" style="margin-top:10px;width:100%">CSV保存</button>
+</div></div>
+
+<script>
+const U=500,K='yen500_counter_v2',DN=['メンバー1','メンバー2','メンバー3','メンバー4','メンバー5'];
+let ed=false,last=null,ut=null,st=loadRoll();
+function mk(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+function fm(k){const[y,m]=k.split('-');return y+'年'+Number(m)+'月'}
+function now(){const d=new Date(),p=n=>String(n).padStart(2,'0');return(d.getMonth()+1)+'/'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())}
+function sv(){localStorage.setItem(K,JSON.stringify(st))}
+function loadRoll(){
+  let s;try{s=JSON.parse(localStorage.getItem(K))}catch(e){}
+  if(!s||!Array.isArray(s.members)||s.members.length!==5)s={currentMonth:mk(),members:DN.map(n=>({name:n,logs:[]})),reports:[]};
+  const n=mk();
+  if(s.currentMonth!==n){
+    const tot=s.members.reduce((a,m)=>a+m.logs.length,0);
+    if(tot>0){
+      s.reports=s.reports||[];
+      s.reports.unshift({month:s.currentMonth,totalCount:tot,totalAmount:tot*U,members:s.members.map((m,i)=>({name:m.name||DN[i],count:m.logs.length,amount:m.logs.length*U,logs:[...m.logs]}))});
     }
-    .wrap { max-width: 540px; margin: 0 auto; }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 12px;
+    s.members=s.members.map((m,i)=>({name:m.name||DN[i],logs:[]}));
+    s.currentMonth=n;localStorage.setItem(K,JSON.stringify(s));
+  }
+  return s;
+}
+function cl(id){document.getElementById(id).classList.remove('on')}
+function esc(x){return String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function render(){
+  if(st.currentMonth!==mk())st=loadRoll();
+  document.getElementById('ml').textContent=fm(st.currentMonth)+'分（自動集計）';
+  document.getElementById('edBtn').textContent=ed?'完了':'名前編集';
+  document.getElementById('edBtn').className=ed?'btn btn-p':'btn';
+  const el=document.getElementById('list');el.innerHTML='';let tc=0;
+  st.members.forEach((m,i)=>{
+    const c=m.logs.length;tc+=c;
+    const d=document.createElement('div');d.className='card';
+    if(ed){
+      const inp=document.createElement('input');inp.className='in';inp.value=m.name;inp.placeholder=DN[i];
+      inp.oninput=e=>{st.members[i].name=e.target.value;sv()};d.appendChild(inp);
+    }else{
+      const nm=m.name||DN[i],lp=c?m.logs[c-1]:'未記録';
+      const b=document.createElement('button');b.className='tap';
+      b.innerHTML=`<div class="nm">${esc(nm)}</div><div class="sub">${c}回・最終:${esc(lp)}</div><div class="am">${(c*U).toLocaleString()}円</div>`;
+      b.onclick=()=>{
+        st.members[i].logs.push(now());sv();render();
+        last=i;document.getElementById('uTx').textContent=nm+' +500円';
+        document.getElementById('undo').classList.add('on');
+        clearTimeout(ut);ut=setTimeout(()=>document.getElementById('undo').classList.remove('on'),5000);
+      };
+      const h=document.createElement('button');h.className='btn';h.textContent=`履歴(${c})`;
+      h.onclick=()=>openH(i);d.append(b,h);
     }
-    h1 { font-size: 1.25rem; margin: 0; }
-    .sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-    .badge {
-      display: inline-block;
-      font-size: 0.72rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--badge-bg);
-      color: var(--badge-text);
-      margin-left: 6px;
-      vertical-align: middle;
-    }
-    .badge.sync { background: var(--badge-sync-bg); color: var(--badge-sync-text); }
-    .header-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-    .btn {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .btn-ok { background: var(--ok); color: #052e16; border-color: var(--ok); }
-    .btn-danger {
-      background: var(--card);
-      color: var(--danger);
-      border-color: var(--danger-border);
-      width: 100%;
-      padding: 12px;
-      margin-top: 14px;
-    }
-    .banner {
-      background: var(--primary-soft);
-      border: 1px solid var(--primary-soft-border);
-      color: var(--primary-soft-text);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.82rem;
-      margin-bottom: 12px;
-      display: none;
-    }
-    .banner.show { display: block; }
-    .summary-grid {
-      display: grid;
-      grid-template-columns: 1.3fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .summary-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-    }
-    .summary-card .label { font-size: 0.75rem; color: var(--muted); }
-    .summary-card .val { font-size: 1.3rem; font-weight: 800; color: var(--primary); margin-top: 2px; }
-    .summary-card .delta { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
-    .list { display: flex; flex-direction: column; gap: 10px; }
-    .member-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .rank {
-      width: 26px;
-      height: 26px;
-      border-radius: 999px;
-      background: var(--rank-bg);
-      color: var(--rank-text);
-      font-size: 0.78rem;
-      font-weight: 700;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-    .rank.top1 { background: var(--rank1-bg); color: var(--rank1-text); }
-    .tap-area {
-      flex: 1;
-      text-align: left;
-      background: transparent;
-      border: none;
-      padding: 4px 2px;
-      cursor: pointer;
-      color: inherit;
-    }
-    .tap-area:active { transform: scale(0.985); }
-    .name { font-size: 1.04rem; font-weight: 700; color: var(--text); }
-    .meta { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
-    .amount { font-size: 1.25rem; font-weight: 800; color: var(--primary); margin-top: 3px; }
-    .name-input {
-      flex: 1;
-      font-size: 1rem;
-      padding: 10px;
-      border: 1px solid var(--input-border);
-      border-radius: 10px;
-      background: var(--surface-sub);
-      color: var(--text);
-    }
-    .history-btn {
-      border: 1px solid var(--border);
-      background: var(--surface-sub);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 10px 11px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .undo-bar {
-      position: fixed;
-      left: 50%;
-      bottom: 16px;
-      transform: translateX(-50%) translateY(120%);
-      width: min(510px, calc(100% - 24px));
-      background: #0f172a;
-      color: #fff;
-      border: 1px solid #334155;
-      border-radius: 14px;
-      padding: 11px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center
+    el.appendChild(d);
+  });
+  document.getElementById('gt').textContent=(tc*U).toLocaleString()+'円';
+}
+function openH(i){
+  const m=st.members[i];document.getElementById('ht').textContent=(m.name||DN[i])+' の履歴';
+  const b=document.getElementById('hb');b.innerHTML='';
+  if(!m.logs.length)b.innerHTML='<p class="sub">履歴なし</p>';
+  for(let j=m.logs.length-1;j>=0;j--){
+    const r=document.createElement('div');r.className='row';
+    r.innerHTML=`<span>${esc(m.logs[j])} (+500円)</span>`;
+    const x=document.createElement('button');x.className='btn';x.style.color='var(--dg)';x.textContent='取消';
+    x.onclick=()=>{st.members[i].logs.splice(j,1);sv();openH(i);render()};
+    r.appendChild(x);b.appendChild(r);
+  }
+  document.getElementById('hm').classList.add('on');
+}
+function curRep(){
+  const tc=st.members.reduce((a,m)=>a+m.logs.length,0);
+  return{month:st.currentMonth,totalCount:tc,totalAmount:tc*U,members:st.members.map((m,i)=>({name:m.name||DN[i],count:m.logs.length,amount:m.logs.length*U,logs:m.logs}))};
+}
+function getRep(){
+  const v=document.getElementById('rsel').value;
+  return v==='_'?curRep():(st.reports||[]).find(r=>r.month===v);
+}
+function drawRep(){
+  const d=getRep(),b=document.getElementById('rb');if(!d)return;
+  b.innerHTML=`<div class="row"><strong>${fm(d.month)} 合計</strong><strong>${d.totalCount}回 / ${d.totalAmount.toLocaleString()}円</strong></div>`+
+    d.members.map(m=>`<div class="row"><span>${esc(m.name)}</span><span>${m.count}回 / ${m.amount.toLocaleString()}円</span></div>`).join('');
+}
+document.getElementById('uBtn').onclick=()=>{if(last!==null&&st.members[last].logs.length){st.members[last].logs.pop();sv();render()}document.getElementById('undo').classList.remove('on')};
+document.getElementById('edBtn').onclick=()=>{ed=!ed;render()};
+document.getElementById('rsBtn').onclick=()=>{if(confirm('今月分をリセットしますか？')){st.members.forEach(m=>m.logs=[]);sv();render()}};
+document.getElementById('rpBtn').onclick=()=>{
+  const s=document.getElementById('rsel');s.innerHTML=`<option value="_">${fm(st.currentMonth)}（集計中）</option>`+(st.reports||[]).map(r=>`<option value="${r.month}">${fm(r.month)}（確定）</option>`).join('');
+  drawRep();document.getElementById('rm').classList.add('on');
+};
+document.getElementById('rsel').onchange=drawRep;
+document.getElementById('csvBtn').onclick=()=>{
+  const d=getRep();if(!d)return;
+  const csv=[['月','名前','回数','金額','履歴'],...d.members.map(m=>[d.month,m.name,m.count,m.amount,(m.logs||[]).join('/')]),[d.month,'合計',d.totalCount,d.totalAmount,'']].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv'}));a.download=`500yen-${d.month}.csv`;a.click();
+};
+render();
+</script>
+</body>
+</html>
